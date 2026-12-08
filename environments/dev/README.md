@@ -9,6 +9,16 @@ Linux EC2 instance running the Flask app from `modules/ec2/userdata.sh`.
 - Install Terraform and AWS CLI v2.
 - Configure AWS credentials for an account authorized to create the listed
   resources. Verify the identity with `aws sts get-caller-identity`.
+- To create/use a named AWS CLI profile in PowerShell:
+
+  ```powershell
+  aws configure --profile terraform-dev
+  $env:AWS_PROFILE = "terraform-dev"
+  aws sts get-caller-identity
+  ```
+
+  Enter credentials only in the AWS CLI prompts, not in Terraform files or
+  tfvars.
 - The configured AWS region is `ap-south-1`.
 - The security group allows port 5000 from
   `allowed_cidr_blocks` in `terraform.tfvars` (currently `0.0.0.0/0`). This
@@ -33,14 +43,20 @@ route association, security group, IAM role, policy attachment, instance
 profile, and EC2 instance to be created. If the stack is already applied and
 unchanged, `plan` should report **No changes**.
 
+Terraform automatically loads this folder's `terraform.tfvars`, so no variable
+values should be requested with the checked-in configuration. If Terraform
+prompts for `var.environment` or another required variable, stop and check that
+you ran the command with `-chdir=environments\dev`. Do not enter AWS credentials
+as Terraform variables.
+
 If the plan is correct, deploy:
 
 ```powershell
 terraform -chdir=environments\dev apply
 ```
 
-Review the plan shown by Terraform and type `yes` to confirm. Then read the
-outputs:
+Terraform shows the plan again. Type `yes` only if its changes are expected;
+otherwise type `no` or press Ctrl+C. Then read the outputs:
 
 ```powershell
 terraform -chdir=environments\dev output
