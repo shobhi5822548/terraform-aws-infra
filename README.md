@@ -1,21 +1,11 @@
-# Modular EC2 Flask deployment
+# Terraform AWS Infrastructure
 
-The development environment composes the VPC, security-group, IAM, and EC2
-modules. The EC2 user data installs Flask and runs it as a systemd service on
-port 5000.
+This repository contains reusable Terraform modules and separate environment
+folders. Start with the [environment deployment guide](environments/README.md).
 
-Run Terraform from `environments/dev`:
+The `dev` environment is currently wired to the VPC, security-group, IAM, and
+EC2 modules and deploys a Flask application. QA, UAT, and production are
+scaffolds only; see their environment guides before attempting a deployment.
 
-```powershell
-Set-Location environments\dev
-terraform init
-terraform fmt -recursive
-terraform validate
-terraform plan
-terraform apply
-```
-
-The development security group currently permits port 5000 from the CIDRs in
-`terraform.tfvars`. SSH is closed by default; use Systems Manager or set
-`ssh_cidr_blocks` to a trusted CIDR. Review the plan before applying. State is
-local unless a backend is configured.
+The development guide explains terminal commands, AWS Console checks, SSM
+verification, and cleanup: [environments/dev/README.md](environments/dev/README.md).
