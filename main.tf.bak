@@ -1,0 +1,32 @@
+data "aws_ami" "amazon_linux" {
+
+  most_recent = true
+
+  owners = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+}
+
+resource "aws_instance" "dev_server" {
+
+  ami           = data.aws_ami.amazon_linux.id
+  instance_type = "t2.micro"
+
+  tags = merge(local.common_tags, {
+    Name = "dev-server-01"
+  })
+}
+
+module "ec2_auto_stop" {
+  source = "./modules/ec2-auto-stop"
+
+  project_name        = var.project_name
+  environment         = var.environment
+  instance_id         = aws_instance.dev_server.id
+  instance_arn        = aws_instance.dev_server.arn
+  schedule_expression = var.auto_stop_schedule_expression
+  schedule_timezone   = var.auto_stop_schedule_timezone
+}

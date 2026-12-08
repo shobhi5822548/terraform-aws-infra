@@ -1,0 +1,15 @@
+# Terraform local state and cache
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Terraform plans
+*.tfplan
+
+# Local AWS response/output data
+response.json
+
+# OS/editor files
+.vscode/
+.DS_Store
+Thumbs.db

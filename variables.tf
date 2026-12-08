@@ -1,0 +1,13 @@
+variable "project_name" {
+  type    = string
+  default = "terraform-aws-infra"
+}
+
+variable "environment" {
+  type = string
+}
+
+variable "aws_region" {
+  type    = string
+  default = "ap-south-1"
+}
