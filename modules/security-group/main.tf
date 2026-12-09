@@ -15,12 +15,16 @@ resource "aws_security_group" "this" {
     }
   }
 
-  ingress {
-    description = "Application"
-    from_port   = 5000
-    to_port     = 5000
-    protocol    = "tcp"
-    cidr_blocks = var.allowed_cidr_blocks
+  dynamic "ingress" {
+    for_each = length(var.allowed_cidr_blocks) > 0 ? [var.allowed_cidr_blocks] : []
+
+    content {
+      description = "Application"
+      from_port   = 5000
+      to_port     = 5000
+      protocol    = "tcp"
+      cidr_blocks = ingress.value
+    }
   }
 
   egress {

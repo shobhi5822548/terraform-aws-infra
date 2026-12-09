@@ -1,13 +1,21 @@
 # UAT environment
 
-**Status: scaffold only; not ready to deploy.** `main.tf` does not call the
-Terraform modules, and this folder does not yet have the provider, variable,
-version, or output configuration needed for the dev stack. Its tfvars file
-alone does not create resources.
+UAT is wired to the base VPC, security-group, IAM, and EC2 modules. Optional
+ALB, RDS, and ElastiCache modules are disabled by default. Configuration is
+ready for manual testing but has **not** been applied.
 
-Before deploying UAT, add and review its module composition and environment
-configuration. Then follow the shared
-[environment deployment guide](../README.md), replacing `dev` with `uat` in
-commands. The configured region is `us-east-1`.
+- Region: `ap-south-1`
+- VPC CIDR: `10.2.0.0/16`
+- EC2 type: `t3.small`
 
-Do not run `terraform apply` here until UAT has been wired and its plan reviewed.
+From the repository root, initialize, validate, and inspect the plan:
+
+```powershell
+terraform -chdir=environments\uat init
+terraform -chdir=environments\uat validate
+terraform -chdir=environments\uat plan
+```
+
+Do not apply until you have reviewed the plan and chosen to create UAT
+resources. See the [environment guide](../README.md) for AWS profile setup,
+optional service testing, console checks, and cleanup.

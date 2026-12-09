@@ -1,8 +1,13 @@
 # Development environment
 
-This is the currently deployable environment. It creates a VPC, public subnet,
-internet gateway and route, security group, EC2 IAM role/profile, and an Amazon
-Linux EC2 instance running the Flask app from `modules/ec2/userdata.sh`.
+This is the development environment. The base stack creates a VPC, two public
+subnets, two isolated private subnets, an internet gateway and routes, security
+group, EC2 IAM role/profile, and an Amazon Linux EC2 instance running the Flask
+app from `modules/ec2/userdata.sh`.
+
+The optional ALB, RDS, and ElastiCache modules are wired but disabled by default.
+Set one `enable_*` value in `terraform.tfvars` to `true` to include that service
+in a plan.
 
 ## Before starting
 
@@ -38,10 +43,10 @@ terraform -chdir=environments\dev validate
 terraform -chdir=environments\dev plan
 ```
 
-On the first deployment, expect the VPC, subnet, internet gateway, route table,
-route association, security group, IAM role, policy attachment, instance
-profile, and EC2 instance to be created. If the stack is already applied and
-unchanged, `plan` should report **No changes**.
+With the optional services disabled, a first deployment creates the VPC,
+subnets, internet gateway, route tables and associations, security group, IAM
+role/profile/policy attachment, and EC2 instance. If the stack is already
+applied and unchanged, `plan` should report **No changes**.
 
 Terraform automatically loads this folder's `terraform.tfvars`, so no variable
 values should be requested with the checked-in configuration. If Terraform
@@ -120,8 +125,8 @@ curl -fsS http://127.0.0.1:5000/
    `terraform output -raw public_ip`.
 3. Open the instance details and check its subnet, security group, and IAM
    instance profile.
-4. In **VPC**, inspect the VPC, public subnet, attached internet gateway, and
-   route table's `0.0.0.0/0` route to that gateway.
+4. In **VPC**, inspect both public subnets, both private subnets, the attached
+   internet gateway, and the public route table's `0.0.0.0/0` route.
 5. In **EC2 → Security Groups**, confirm TCP port 5000 is allowed from the
    configured CIDRs and port 22 is not open by default.
 6. In **Systems Manager → Fleet Manager** or **Managed nodes**, wait for the

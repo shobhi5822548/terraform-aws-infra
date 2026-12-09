@@ -27,3 +27,28 @@ output "instance_id" {
   description = "ID of the EC2 instance"
   value       = module.ec2.instance_id
 }
+
+output "alb_dns_name" {
+  description = "DNS name of the ALB when enabled"
+  value       = try(module.alb[0].dns_name, null)
+}
+
+output "rds_endpoint" {
+  description = "RDS endpoint hostname when enabled"
+  value       = try(module.rds[0].endpoint, null)
+}
+
+output "rds_master_user_secret_arn" {
+  description = "RDS-managed master secret ARN when RDS is enabled"
+  value       = try(module.rds[0].master_user_secret_arn, null)
+}
+
+output "redis_endpoint" {
+  description = "ElastiCache Redis endpoint when enabled"
+  value       = try(module.elasticache[0].endpoint, null)
+}
+
+output "redis_port" {
+  description = "ElastiCache Redis port when enabled"
+  value       = try(module.elasticache[0].port, null)
+}

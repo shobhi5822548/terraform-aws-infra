@@ -1,75 +1,115 @@
 # Environment deployment guide
 
-## Readiness and order
+## Environment values and order
 
-Deploy environments independently in this order:
+Each environment is an independent Terraform root with its own `main.tf`,
+`variables.tf`, provider settings, outputs, and `terraform.tfvars`.
 
-1. **Dev** — ready to use. It composes the VPC, security-group, IAM, and EC2
-   modules. Follow [the dev guide](dev/README.md).
-2. **QA** — scaffold only; its `main.tf` does not call modules yet.
-3. **UAT** — scaffold only; its `main.tf` does not call modules yet.
-4. **Prod** — scaffold only; its `main.tf` does not call modules yet. Configure a
-   remote backend and state locking before using production.
+| Environment | Region | VPC CIDR | EC2 type | Status |
+| --- | --- | --- | --- | --- |
+| Dev | `ap-south-1` | `10.0.0.0/16` | `t3.micro` | Wired; resources were destroyed for manual retesting |
+| QA | `ap-south-1` | `10.1.0.0/16` | `t3.micro` | Wired; not applied |
+| UAT | `ap-south-1` | `10.2.0.0/16` | `t3.small` | Wired; not applied |
+| Prod | `ap-south-1` | `10.100.0.0/16` | `t3.large` | Wired; not applied |
 
-Do not run `plan` or `apply` in QA, UAT, or production until each environment
-has a complete module composition, variable declarations, provider
-configuration, and outputs. The existing tfvars files alone do not configure
-infrastructure.
+Test in this order: **dev, QA, UAT, then prod**. Each environment has its own
+local Terraform state. Always run commands from the repository root and select
+the intended environment with `-chdir`; do not copy state files between
+environments.
 
-## Common terminal workflow
+The base VPC, security group, IAM, and EC2 modules are configured in all four
+environments. ALB, RDS, and ElastiCache are wired as optional modules and have
+`enable_alb`, `enable_rds`, and `enable_elasticache` set to `false` by default.
+They will not be included in a plan until you turn on their flag.
 
-Run commands from the repository root in PowerShell. Use the environment folder
-as Terraform's working directory so it loads that environment's
-`terraform.tfvars` and keeps its state separate.
+## Authenticate to AWS
 
-For each environment after it is fully configured, replace `dev` in these
-commands with `qa`, `uat`, or `prod`:
-
-```powershell
-terraform -chdir=environments\dev init
-terraform fmt -recursive
-terraform -chdir=environments\dev validate
-terraform -chdir=environments\dev plan
-```
-
-Review the plan carefully. Only apply when the planned changes are expected:
+Configure a local AWS CLI profile if needed:
 
 ```powershell
-terraform -chdir=environments\dev apply
-```
-
-Terraform asks for confirmation. Type `yes` only after reviewing the plan.
-
-Check outputs after a successful apply:
-
-```powershell
-terraform -chdir=environments\dev output
-```
-
-Local Terraform state is separate for each environment folder and is not
-committed. For shared or production deployments, configure a secure remote
-backend with locking first.
-
-## Common AWS Console checks
-
-1. Sign in to the intended AWS account and select the region configured in that
-   environment's `terraform.tfvars`.
-2. In **VPC**, check the VPC, subnet, internet gateway, and route table.
-3. In **EC2 → Instances**, check the instance state, status checks, subnet,
-   public IP, security group, and attached IAM role.
-4. In **Systems Manager → Fleet Manager** (or **Managed nodes**), confirm the
-   EC2 instance is online before using a Session Manager connection.
-5. In **EC2 → Security Groups**, review inbound rules. The dev configuration
-   exposes application port 5000 to its configured CIDRs; SSH is closed by
-   default.
-
-## Common AWS CLI checks
-
-Confirm the active AWS identity before initializing or planning:
-
-```powershell
+aws configure --profile terraform-dev
+$env:AWS_PROFILE = "terraform-dev"
 aws sts get-caller-identity
 ```
 
-Use the environment's region in AWS CLI commands. Terraform provider region
-configuration does not automatically set the AWS CLI region.
+Use an AWS identity with permissions for the resources you intend to test.
+Enter credentials only in the AWS CLI prompts, never in tfvars or Terraform
+source files.
+
+## Plan an environment (no resources are created)
+
+Set `$envName` to `dev`, `qa`, `uat`, or `prod`. Terraform automatically reads
+that folder's `terraform.tfvars`.
+
+```powershell
+$envName = "qa"
+terraform fmt -recursive
+terraform -chdir="environments\$envName" init
+terraform -chdir="environments\$envName" validate
+terraform -chdir="environments\$envName" plan
+```
+
+No values should be requested with the checked-in tfvars. If Terraform prompts
+for `var.environment`, stop and verify the `-chdir` path and tfvars filename.
+Read the plan and make sure it names the intended environment and has no
+unexpected destroys. **Plan does not deploy anything.**
+
+When you decide to deploy manually, use:
+
+```powershell
+terraform -chdir="environments\$envName" apply
+```
+
+Review the plan shown by `apply`; type `yes` only when you want to create those
+resources. These environments create billable resources.
+
+## Test optional services one at a time
+
+Edit only the selected environment's `terraform.tfvars` and set one flag to
+`true`, leaving the other two `false`. For example, to plan the ALB in QA:
+
+```hcl
+enable_alb         = true
+enable_rds         = false
+enable_elasticache = false
+```
+
+Then run `validate` and `plan` for QA again. For the other services, set only
+`enable_rds = true` or `enable_elasticache = true`. Keep the flag value in
+tfvars while the service exists; changing it back to `false` plans to destroy
+that service.
+
+- **ALB:** uses the two public subnets, listens on HTTP port 80, and forwards
+  to EC2 port 5000. With ALB enabled, EC2 port 5000 is allowed only from the
+  ALB security group.
+- **RDS:** PostgreSQL runs in the private subnets and accepts port 5432 only
+  from the EC2 security group. RDS manages the master password in Secrets
+  Manager.
+- **ElastiCache:** one Redis cluster runs in the private subnets and accepts
+  port 6379 only from the EC2 security group. The requested single-node
+  `aws_elasticache_cluster` resource does not enable encryption; keep this
+  configuration for development tests, not production data.
+
+For production, configure remote state and locking, restrict public CIDRs,
+review Multi-AZ/deletion-protection settings, use HTTPS on the ALB, and use an
+encrypted ElastiCache replication group before applying.
+
+## Verify an applied environment
+
+In the AWS Console, select the region from that environment's tfvars. Check:
+
+1. **VPC:** VPC, two public subnets, two private subnets, internet gateway,
+   route tables, and subnet associations.
+2. **EC2:** instance state and status checks, subnet, security groups, and
+   attached IAM instance profile.
+3. **Systems Manager:** the EC2 instance should appear online before using
+   Session Manager.
+4. **ALB (if enabled):** load balancer state, listener, target group, and
+   healthy target.
+5. **RDS (if enabled):** database state is `Available`; inspect its endpoint
+   and managed secret in RDS/Secrets Manager.
+6. **ElastiCache (if enabled):** cache state is `available`; inspect its
+   endpoint and security group.
+
+Environment-specific terminal and console checks are in each folder's
+`README.md`.
