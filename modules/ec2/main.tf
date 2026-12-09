@@ -20,7 +20,10 @@ resource "aws_instance" "this" {
   vpc_security_group_ids      = [var.security_group_id]
   iam_instance_profile        = var.instance_profile_name
   associate_public_ip_address = true
-  user_data                   = file("${path.module}/userdata.sh")
+  user_data = templatefile("${path.module}/userdata.sh", {
+    redis_endpoint = var.redis_endpoint
+    rds_endpoint   = var.rds_endpoint
+  })
 
   tags = {
     Name        = "${var.project_name}-${var.environment}-instance"

@@ -26,9 +26,9 @@ These guides use `cmd.exe` commands such as `terraform -chdir=environments\qa
 plan`. They stop before `apply` and explain what the plan would create.
 
 The base VPC, security group, IAM, and EC2 modules are configured in all four
-environments. ALB, RDS, and ElastiCache are wired as optional modules and have
-`enable_alb`, `enable_rds`, and `enable_elasticache` set to `false` by default.
-They will not be included in a plan until you turn on their flag.
+environments. ALB, RDS, and ElastiCache are currently enabled in every
+environment tfvars for complete-stack testing. Set an individual
+`enable_*` flag to `false` to exclude that service from a plan.
 
 ## Authenticate to AWS
 

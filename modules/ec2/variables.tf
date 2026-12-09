@@ -28,3 +28,15 @@ variable "instance_profile_name" {
   description = "Name of the IAM instance profile attached to the instance"
   type        = string
 }
+
+variable "redis_endpoint" {
+  description = "Optional ElastiCache Redis endpoint injected into the app environment"
+  type        = string
+  default     = ""
+}
+
+variable "rds_endpoint" {
+  description = "Optional RDS endpoint injected into the app environment"
+  type        = string
+  default     = ""
+}

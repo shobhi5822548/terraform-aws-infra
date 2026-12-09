@@ -9,9 +9,9 @@ private_subnet_cidrs = ["10.100.101.0/24", "10.100.102.0/24"]
 
 allowed_cidr_blocks = []
 
-enable_alb         = false
-enable_rds         = false
-enable_elasticache = false
+enable_alb         = true
+enable_rds         = true
+enable_elasticache = true
 
 rds_instance_class            = "db.t3.small"
 rds_multi_az                  = true

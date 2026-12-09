@@ -35,6 +35,8 @@ module "ec2" {
   subnet_id             = module.vpc.subnet_id
   security_group_id     = module.security_group.sg_id
   instance_profile_name = module.iam.instance_profile_name
+  redis_endpoint        = try(module.elasticache[0].endpoint, "")
+  rds_endpoint          = try(module.rds[0].endpoint, "")
 }
 
 module "alb" {

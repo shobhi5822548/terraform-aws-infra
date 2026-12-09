@@ -72,13 +72,13 @@ public_subnet_cidr_2 = "10.2.2.0/24"
 private_subnet_cidrs = ["10.2.101.0/24", "10.2.102.0/24"]
 allowed_cidr_blocks  = ["0.0.0.0/0"]
 
-enable_alb         = false
-enable_rds         = false
-enable_elasticache = false
+enable_alb         = true
+enable_rds         = true
+enable_elasticache = true
 ```
 
 UAT uses a separate `10.2.0.0/16` network and a larger `t3.small` EC2 instance.
-The optional ALB, RDS, and Redis modules are disabled.
+ALB, RDS, and Redis are enabled for the complete-stack test.
 
 ## Step 5: Format Terraform files
 

@@ -5,9 +5,9 @@ subnets, two isolated private subnets, an internet gateway and routes, security
 group, EC2 IAM role/profile, and an Amazon Linux EC2 instance running the Flask
 app from `modules/ec2/userdata.sh`.
 
-The optional ALB, RDS, and ElastiCache modules are wired but disabled by default.
-Set one `enable_*` value in `terraform.tfvars` to `true` to include that service
-in a plan.
+ALB, RDS, and ElastiCache are currently enabled in `terraform.tfvars` for the
+complete-stack test. Set `enable_alb`, `enable_rds`, or `enable_elasticache`
+to `false` individually if you want to exclude that service from a plan.
 
 ## Before starting
 
@@ -43,10 +43,9 @@ terraform -chdir=environments\dev validate
 terraform -chdir=environments\dev plan
 ```
 
-With the optional services disabled, a first deployment creates the VPC,
-subnets, internet gateway, route tables and associations, security group, IAM
-role/profile/policy attachment, and EC2 instance. If the stack is already
-applied and unchanged, `plan` should report **No changes**.
+With all three optional services enabled, a first deployment also creates the
+ALB, target group/listener, RDS database, and ElastiCache Redis cluster. If the
+stack is already applied and unchanged, `plan` should report **No changes**.
 
 Terraform automatically loads this folder's `terraform.tfvars`, so no variable
 values should be requested with the checked-in configuration. If Terraform

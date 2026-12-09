@@ -14,6 +14,6 @@ private_subnet_cidrs = ["10.0.101.0/24", "10.0.102.0/24"]
 
 allowed_cidr_blocks = ["0.0.0.0/0"]
 
-enable_alb         = false
-enable_rds         = false
-enable_elasticache = false
+enable_alb         = true
+enable_rds         = true
+enable_elasticache = true
