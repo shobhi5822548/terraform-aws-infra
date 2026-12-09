@@ -17,6 +17,14 @@ local Terraform state. Always run commands from the repository root and select
 the intended environment with `-chdir`; do not copy state files between
 environments.
 
+## Command Prompt guides
+
+- For QA, follow [QA Environment - Command Prompt Test Guide](qa/README.md).
+- For UAT, follow [UAT Environment - Command Prompt Test Guide](uat/README.md).
+
+These guides use `cmd.exe` commands such as `terraform -chdir=environments\qa
+plan`. They stop before `apply` and explain what the plan would create.
+
 The base VPC, security group, IAM, and EC2 modules are configured in all four
 environments. ALB, RDS, and ElastiCache are wired as optional modules and have
 `enable_alb`, `enable_rds`, and `enable_elasticache` set to `false` by default.
